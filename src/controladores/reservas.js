@@ -317,6 +317,10 @@ function crearControladorReservas(servicioReservas) {
 
     async function mostrarCambioParcial(req, res) {
         const reserva = await servicioReservas.obtenerPorId(req.params.id);
+        await servicioReservas.comprobarPropiedad(
+            req.params.id,
+            req.session.usuario.id
+        );
 
         if (!reserva) {
             return res.status(404).render("no-encontrado", {
@@ -369,7 +373,11 @@ function crearControladorReservas(servicioReservas) {
             estado: valores.estado,
         };
 
-        const actualizada = await servicioReservas.actualizar(reserva.id, cambios);
+        const actualizada = await servicioReservas.actualizar(
+            reserva.id,
+            cambios,
+            req.session.usuario.id
+        );
 
         if (!actualizada) {
             return res.status(404).render("no-encontrado", {
@@ -383,6 +391,10 @@ function crearControladorReservas(servicioReservas) {
 
     async function mostrarConfirmacionEliminacion(req, res) {
         const reserva = await servicioReservas.obtenerPorId(req.params.id);
+        await servicioReservas.comprobarPropiedad(
+            req.params.id,
+            req.session.usuario.id
+        );
 
         if (!reserva) {
             return res.status(404).render("no-encontrado", {
@@ -398,7 +410,10 @@ function crearControladorReservas(servicioReservas) {
     }
 
     async function eliminarReserva(req, res) {
-        const eliminada = await servicioReservas.eliminar(req.params.id);
+        const eliminada = await servicioReservas.eliminar(
+            req.params.id,
+            req.session.usuario.id
+        );
 
         if (!eliminada) {
             return res.status(404).render("no-encontrado", {
