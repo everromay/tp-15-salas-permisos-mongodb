@@ -16,8 +16,6 @@ function crearRutasReservasApi(controlador) {
         controlador.mostrarAutorApi
     );
 
-    router.get("/:id", controlador.mostrarDetalleApi);
-
     router.post("/", exigirSesion, validarReserva, controlador.crearApi);
 
     router.put("/:id", exigirSesion, validarCambioReserva, controlador.reemplazarApi);

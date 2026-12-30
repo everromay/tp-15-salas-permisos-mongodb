@@ -1,7 +1,7 @@
 const express = require("express");
 const auth = require("../controladores/auth");
 const {
-  limitarIngreso
+  limitarLogin
 } = require("../middleware/limite-ingreso");
 
 function crearRouterAuth() {
@@ -13,7 +13,7 @@ function crearRouterAuth() {
   router.get("/login", auth.mostrarLogin);
   router.post(
     "/login",
-    limitarIngreso,
+    limitarLogin,
     auth.ingresar
   );
 
@@ -34,7 +34,7 @@ function crearRouterAuthApi() {
   router.post("/registro", auth.registrar);
   router.post(
     "/login",
-    limitarIngreso,
+    limitarLogin,
     auth.ingresar
   );
   router.post("/salir", auth.salir);

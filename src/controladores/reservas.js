@@ -44,19 +44,17 @@ function crearControladorReservas(servicioReservas) {
                 mensaje: "No existe una reserva con ese identificador.",
             });
         }
-        res.render("reservas/detalle", { titulo: sala.nombre, sala });
-    }
 
-    async function mostrarDetalleApi(req, res) {
-        const sala = await servicioReservas.obtenerPorId(req.params.id);
 
-        if (!sala) {
-            return res.status(404).json({
-                error: "Reserva no encontrada"
-            });
-        }
+        const esPropietario =
+            Boolean(req.session?.usuario?.id) &&
+            sala.propietario === req.session.usuario.id;
 
-        res.json(sala);
+        res.render("reservas/detalle", {
+            titulo: `Reserva #${sala.id}`,
+            sala,
+            esPropietario,
+        });
     }
 
     async function crear(req, res) {
@@ -450,7 +448,6 @@ function crearControladorReservas(servicioReservas) {
         listarReservas,
         mostrarFormulario,
         mostrarDetalle,
-        mostrarDetalleApi,
         crear,
         crearApi,
         listarApi,

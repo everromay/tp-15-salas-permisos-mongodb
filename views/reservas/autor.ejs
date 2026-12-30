@@ -1,11 +1,30 @@
 <section class="detalle">
-    <h1>Cuenta creadora</h1>
+  <p class="etiqueta">Reservas de salas</p>
+  <h2>Propietario de la reserva</h2>
 
-    <% if (autor) { %>
-        <p>ID: <%= autor.id %></p>
+  <dl>
+    <dt><strong>ID de la reserva</strong></dt>
+    <dd><%= resultado.id %></dd>
+
+    <% if (resultado.propietario) { %>
+      <dt><strong>ID del propietario</strong></dt>
+      <dd><%= resultado.propietario.id %></dd>
+
+      <dt><strong>Email del propietario</strong></dt>
+      <dd><%= resultado.propietario.email %></dd>
     <% } else { %>
-        <p>La cuenta no está disponible.</p>
+      <dt><strong>Propietario</strong></dt>
+      <dd>La cuenta asociada no está disponible.</dd>
     <% } %>
+  </dl>
 
-    <a href="/reservas">Volver</a>
+  <div class="acciones-detalle">
+    <a class="boton" href="/reservas/<%= resultado.id %>">
+      Volver al detalle
+    </a>
+
+    <a class="boton" href="/reservas">
+      Volver al listado
+    </a>
+  </div>
 </section>
