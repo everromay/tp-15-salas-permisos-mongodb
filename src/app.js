@@ -15,15 +15,28 @@ const { crearRouterAuth, crearRouterAuthApi } = require("./rutas/auth");
 const helmet = require("helmet");
 
 const {
-    protegerFormularios
+    protegerFormularios,
+    validarCsrf
 } = require("./middleware/csrf");
 function crearApp({ servicioReservas, formatoRegistro }) {
     const app = express();
-    app.use(helmet());
     const controlador = crearControladorReservas(servicioReservas);
     app.set("view engine", "ejs");
     app.set("views", path.join(__dirname, "..", "views"));
     app.set("layout", "layouts/main");
+
+    app.use(
+        helmet({
+            contentSecurityPolicy: {
+                directives: {
+                    "upgrade-insecure-requests":
+                        process.env.NODE_ENV === "production" ? [] : null,
+                },
+            },
+            strictTransportSecurity: process.env.NODE_ENV === "production",
+        }),
+    );
+
     app.use(morgan(formatoRegistro));
     app.use(identificarSolicitud);
     app.use(medirDuracion);
@@ -34,7 +47,9 @@ function crearApp({ servicioReservas, formatoRegistro }) {
 
     app.use(crearSesion());
     app.use(compartirUsuario);
+
     app.use(protegerFormularios);
+    app.use(validarCsrf);
 
     app.use("/auth", crearRouterAuth());
 
@@ -44,12 +59,12 @@ function crearApp({ servicioReservas, formatoRegistro }) {
     });
 
     app.get("/estado", async (req, res) => {
-    res.json({
-      servicio: "activo",
-      reservas: await servicioReservas.contar(),
-      solicitudId: res.locals.solicitudId,
+        res.json({
+            servicio: "activo",
+            reservas: await servicioReservas.contar(),
+            solicitudId: res.locals.solicitudId,
+        });
     });
-  });
     app.use("/api/reservas", crearRutasReservasApi(controlador));
 
     app.use("/reservas", crearRutasReservas(controlador));
@@ -65,7 +80,7 @@ function crearApp({ servicioReservas, formatoRegistro }) {
     });
 
     app.use(crearManejadorErrores);
-    
+
     return app;
 }
 module.exports = { crearApp };

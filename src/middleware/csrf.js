@@ -1,36 +1,41 @@
 const { Buffer } = require("node:buffer");
-const { randomBytes, timingSafeEqual } = require("node:crypto");
+const crypto = require("node:crypto");
 
 function protegerFormularios(req, res, next) {
     if (!req.session.csrfToken) {
-        req.session.csrfToken = randomBytes(32).toString("hex");
+        req.session.csrfToken = crypto.randomBytes(32).toString("hex");
     }
 
     res.locals.csrfToken = req.session.csrfToken;
 
-    if (["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    next();
+}
+function validarCsrf(req, res, next) {
+    const metodosProtegidos = ["POST", "PUT", "PATCH", "DELETE"];
+
+    if (!metodosProtegidos.includes(req.method)) {
         return next();
     }
 
-    const esApi = req.path.startsWith("/api/");
+    const esApi = req.originalUrl.startsWith("/api/");
 
-    const recibido = esApi
-        ? req.get("X-CSRF-Token")
-        : req.body?._csrf;
+    const tokenRecibido = esApi ? req.get("X-CSRF-Token") : req.body?._csrf;
 
-    const formatoValido =
-        typeof recibido === "string" &&
-        /^[a-f0-9]{64}$/.test(recibido);
+    const tokenEsperado = req.session.csrfToken;
 
-    const coincide =
-        formatoValido &&
-        timingSafeEqual(
-            Buffer.from(recibido, "hex"),
-            Buffer.from(req.session.csrfToken, "hex")
-        );
+    let tokenValido = false;
 
-    if (!coincide) {
-        const mensaje = "Token CSRF inválido.";
+    if (typeof tokenRecibido === "string" && typeof tokenEsperado === "string") {
+        const recibido = Buffer.from(tokenRecibido);
+        const esperado = Buffer.from(tokenEsperado);
+
+        tokenValido =
+            recibido.length === esperado.length &&
+            crypto.timingSafeEqual(recibido, esperado);
+    }
+
+    if (!tokenValido) {
+        const mensaje = "El token de seguridad CSRF no es válido.";
 
         if (esApi) {
             return res.status(403).json({
@@ -39,16 +44,16 @@ function protegerFormularios(req, res, next) {
         }
 
         return res.status(403).render("no-encontrado", {
-            titulo: "Solicitud rechazada",
+            titulo: "403 - Solicitud prohibida",
             mensaje,
         });
     }
 
-    if (!esApi && req.body) {
+    if (req.body && Object.hasOwn(req.body, "_csrf")) {
         delete req.body._csrf;
     }
 
     next();
 }
 
-module.exports = { protegerFormularios };
+module.exports = { protegerFormularios, validarCsrf };

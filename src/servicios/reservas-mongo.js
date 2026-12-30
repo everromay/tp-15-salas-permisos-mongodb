@@ -39,17 +39,13 @@ function comprobarId(id) {
 function crearServicioReservasMongo() {
 
     async function comprobarPropiedad(id, usuarioId) {
-        if (!mongoose.isObjectIdOrHexString(id)) {
-            const error = new Error("Identificador inválido");
-            error.codigo = "ID_INVALIDO";
-            throw error;
-        }
+        comprobarId(id);
 
-        if (!mongoose.isObjectIdOrHexString(usuarioId)) {
-            const error = new Error("Iniciá sesión para continuar.");
-            error.estadoPermiso = 401;
-            throw error;
-        }
+        if (!usuarioId) {
+        const error = new Error("Iniciá sesión.");
+        error.estadoPermiso = 401;
+        throw error;
+    }
 
         const reserva = await Reserva.findById(id).lean();
 

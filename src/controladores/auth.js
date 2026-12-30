@@ -94,6 +94,14 @@ function manejarErrorAuth(error, req, res, next) {
   );
 }
 
+function obtenerCsrf(req, res) {
+  res.set("Cache-Control", "no-store");
+
+  res.json({
+    csrfToken: req.session.csrfToken,
+  });
+}
+
 function verSesion(req, res) {
   if (!req.session.usuario) {
     return res.status(401).json({
@@ -131,6 +139,7 @@ module.exports = {
   mostrarRegistro,
   registrar,
   mostrarLogin,
+  obtenerCsrf,
   ingresar,
   verSesion,
   salir,
