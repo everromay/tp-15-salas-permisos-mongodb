@@ -42,10 +42,10 @@ function crearServicioReservasMongo() {
         comprobarId(id);
 
         if (!usuarioId) {
-        const error = new Error("Iniciá sesión.");
-        error.estadoPermiso = 401;
-        throw error;
-    }
+            const error = new Error("Iniciá sesión.");
+            error.estadoPermiso = 401;
+            throw error;
+        }
 
         const reserva = await Reserva.findById(id).lean();
 
@@ -257,23 +257,31 @@ function crearServicioReservasMongo() {
         };
     }
 
-    async function obtenerAutor(id, usuarioId) {
+    async function consultarPropietario(id, usuarioId) {
         await comprobarPropiedad(id, usuarioId);
 
-        const reserva = await Reserva.findOne({
+        const documento = await Reserva.findOne({
             _id: id,
-            propietario: usuarioId
+            propietario: usuarioId,
         })
+            .select("propietario")
             .populate("propietario", "email")
             .lean();
 
-        if (!reserva?.propietario) {
-            return null;
+        if (!documento) {
+            const error = new Error("La reserva no existe.");
+            error.estadoPermiso = 404;
+            throw error;
         }
 
         return {
-            id: reserva.propietario._id.toString(),
-            email: reserva.propietario.email
+            id: documento._id.toString(),
+            propietario: documento.propietario
+                ? {
+                    id: documento.propietario._id.toString(),
+                    email: documento.propietario.email,
+                }
+                : null,
         };
     }
 
@@ -288,7 +296,7 @@ function crearServicioReservasMongo() {
         consultar,
         buscar,
         comprobarPropiedad,
-        obtenerAutor
+        consultarPropietario
     };
 }
 

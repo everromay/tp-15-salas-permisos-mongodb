@@ -7,6 +7,10 @@ const {
     medirDuracion,
 } = require("./middleware/solicitudes");
 const { crearManejadorErrores } = require("./middleware/errores");
+const {
+    protegerFormularios,
+    validarCsrf
+} = require("./middleware/csrf");
 const { crearSesion, compartirUsuario } = require("./config/sesion");
 const { crearControladorReservas } = require("./controladores/reservas");
 const { crearRutasReservas } = require("./rutas/reservas");
@@ -14,10 +18,7 @@ const { crearRutasReservasApi } = require("./rutas/reservas-api");
 const { crearRouterAuth, crearRouterAuthApi } = require("./rutas/auth");
 const helmet = require("helmet");
 
-const {
-    protegerFormularios,
-    validarCsrf
-} = require("./middleware/csrf");
+
 function crearApp({ servicioReservas, formatoRegistro }) {
     const app = express();
     const controlador = crearControladorReservas(servicioReservas);

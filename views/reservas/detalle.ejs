@@ -1,43 +1,68 @@
-<article class="detalle">
-    <p class="etiqueta">
-        <%= sala.fecha %>
-    </p>
+<section class="detalle">
+    <p class="etiqueta">Reservas de salas</p>
+    <h2>Reserva #<%= reserva.id %>
+    </h2>
 
-    <h1>
-        <%= sala.estudiante %>
-    </h1>
+    <dl>
+        <dt><strong>Estudiante</strong></dt>
+        <dd>
+            <%= reserva.estudiante %>
+        </dd>
 
-    <p class="email">
-        <%= sala.email %>
-    </p>
+        <dt><strong>Email</strong></dt>
+        <dd>
+            <%= reserva.email %>
+        </dd>
 
-    <p><%= sala.sala %></p>
-    <p><%= sala.turno %></p>
-    <p><%= sala.personas %></p>
+        <dt><strong>Sala</strong></dt>
+        <dd>
+            <%= reserva.sala %>
+        </dd>
 
-    <% if (usuario && usuario.id === sala.propietario) { %>
-        <p>
-            <a class="boton" href="/reservas/<%= sala.id %>/editar">
+        <dt><strong>Fecha</strong></dt>
+        <dd>
+            <%= reserva.fecha %>
+        </dd>
+
+        <dt><strong>Turno</strong></dt>
+        <dd>
+            <%= reserva.turno %>
+        </dd>
+
+        <dt><strong>Cantidad de personas</strong></dt>
+        <dd>
+            <%= reserva.personas %>
+        </dd>
+
+        <dt><strong>Estado</strong></dt>
+        <dd>
+            <%= reserva.estado %>
+        </dd>
+    </dl>
+
+    <div class="acciones-detalle">
+        <% if (esPropietario) { %>
+            <a class="boton" href="/reservas/<%= reserva.id %>/editar">
                 Editar reserva
-            </a><br><br>
-
-            <a class="boton" href="/reservas/<%= sala.id %>/estado">
-                Cambiar estado
-            </a><br><br>
-
-            <a class="boton" href="/reservas/<%= sala.id %>/eliminar">
-                Eliminar reserva
-            </a><br><br>
-
-            <a class="boton" href="/reservas/nueva">
-                Nueva reserva
             </a>
-        </p>
-    <% } %>
 
-    <p>
-        <a class="boton" href="/reservas">
-            Volver al listado
-        </a>
-    </p>
-</article>
+            <a class="boton" href="/reservas/<%= reserva.id %>/estado">
+                Cambiar estado
+            </a>
+
+            <a class="boton" href="/reservas/<%= reserva.id %>/eliminar">
+                Eliminar reserva
+            </a>
+
+            <a class="boton" href="/reservas/<%= reserva.id %>/propietario">
+                Ver propietario
+            </a>
+            <% } %>
+
+                <a class="boton" href="/reservas">Volver al listado</a>
+
+                <% if (usuario) { %>
+                    <a class="boton" href="/reservas/nueva">Nueva reserva</a>
+                    <% } %>
+    </div>
+</section>

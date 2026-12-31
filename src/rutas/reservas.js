@@ -27,9 +27,9 @@ function crearRutasReservas(controladorReservas) {
     reservasRouter.post("/:id/eliminar", exigirSesion, controladorReservas.eliminarReserva);
 
     reservasRouter.get(
-        "/:id/autor",
+        "/:id/propietario",
         exigirSesion,
-        controladorReservas.mostrarAutor
+        controladorReservas.mostrarPropietario
     );
 
     reservasRouter.get("/:id", controladorReservas.mostrarDetalle);

@@ -19,12 +19,7 @@ function crearControladorReservas(servicioReservas) {
         });
     }
 
-    async function consultarApi(req, res) {
-        const criterios = leerCriterios(req.query);
-        const resultado = await servicioReservas.buscar(criterios);
 
-        res.json(resultado);
-    }
 
     function mostrarFormulario(req, res) {
         res.render("reservas/nueva", {
@@ -64,6 +59,25 @@ function crearControladorReservas(servicioReservas) {
         );
 
         res.redirect("/reservas");
+    }
+
+    async function consultarApi(req, res) {
+        const criterios = leerCriterios(req.query);
+        const resultado = await servicioReservas.buscar(criterios);
+
+        res.json(resultado);
+    }
+
+    async function obtenerApi(req, res) {
+        const reserva = await servicioReservas.obtenerPorId(req.params.id);
+
+        if (!reserva) {
+            return res.status(404).json({
+                error: "La reserva solicitada no existe.",
+            });
+        }
+
+        res.json(reserva);
     }
 
     async function crearApi(req, res) {
@@ -423,25 +437,25 @@ function crearControladorReservas(servicioReservas) {
         res.redirect(303, "/reservas");
     }
 
-    async function mostrarAutor(req, res) {
-        const autor = await servicioReservas.obtenerAutor(
+    async function mostrarPropietario(req, res) {
+        const resultado = await servicioReservas.consultarPropietario(
             req.params.id,
-            req.session.usuario.id
+            req.session.usuario.id,
         );
 
-        res.render("reservas/autor", {
-            titulo: "Cuenta creadora",
-            autor
+        res.render("reservas/propietario", {
+            titulo: "Propietario de la reserva",
+            resultado,
         });
     }
 
-    async function mostrarAutorApi(req, res) {
-        const autor = await servicioReservas.obtenerAutor(
+    async function obtenerPropietarioApi(req, res) {
+        const resultado = await servicioReservas.consultarPropietario(
             req.params.id,
-            req.session.usuario.id
+            req.session.usuario.id,
         );
 
-        res.json({ autor });
+        res.json(resultado);
     }
 
     return {
@@ -451,6 +465,7 @@ function crearControladorReservas(servicioReservas) {
         crear,
         crearApi,
         listarApi,
+        obtenerApi,
         reemplazarApi,
         actualizarApi,
         eliminarApi,
@@ -461,8 +476,8 @@ function crearControladorReservas(servicioReservas) {
         mostrarConfirmacionEliminacion,
         eliminarReserva,
         consultarApi,
-        mostrarAutor,
-        mostrarAutorApi
+        mostrarPropietario,
+        obtenerPropietarioApi
     };
 }
 module.exports = { crearControladorReservas };
