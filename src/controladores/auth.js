@@ -4,6 +4,10 @@ const {
   nombreCookie,
   opcionesCookie,
 } = require("../config/sesion");
+const {
+    registrarFalloLogin,
+    limpiarIntentosLogin,
+} = require("../middleware/limite-ingreso");
 
 function esApi(req) {
   return req.baseUrl === "/api/auth";
@@ -43,7 +47,19 @@ function mostrarLogin(req, res) {
 
 
 async function ingresar(req, res, next) {
-  const usuario = await usuarios.autenticar(req.body);
+  let usuario;
+
+    try {
+        usuario = await usuarios.autenticar(req.body);
+    } catch (error) {
+        if (error.estadoAuth === 401) {
+            registrarFalloLogin(req);
+        }
+
+        return next(error);
+    }
+
+    limpiarIntentosLogin(req);
 
   req.session.regenerate((error) => {
     if (error) return next(error);

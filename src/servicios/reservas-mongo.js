@@ -5,7 +5,6 @@ function representarReserva(reserva) {
     const formatoReserva = {
         id: reserva._id.toString(),
         estudiante: reserva.estudiante,
-        email: reserva.email,
         sala: reserva.sala,
         fecha: reserva.fecha,
         turno: reserva.turno,
@@ -98,7 +97,6 @@ function crearServicioReservasMongo() {
     async function crear(datos, usuarioId) {
         const documento = await Reserva.create({
             estudiante: datos.estudiante,
-            email: datos.email,
             sala: datos.sala,
             fecha: datos.fecha,
             turno: datos.turno,
@@ -118,7 +116,6 @@ function crearServicioReservasMongo() {
             },
             {
                 estudiante: datos.estudiante,
-                email: datos.email,
                 sala: datos.sala,
                 fecha: datos.fecha,
                 turno: datos.turno,
