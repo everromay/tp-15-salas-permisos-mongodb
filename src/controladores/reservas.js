@@ -10,7 +10,7 @@ function crearControladorReservas(servicioReservas) {
 
         res.render("reservas/lista", {
             titulo: "Reservas",
-            salasDeEstudio: resultado.datos,
+            reservas: resultado.datos,
             criterios,
             pagina: resultado.pagina,
             limite: resultado.limite,
