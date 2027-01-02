@@ -97,6 +97,7 @@ function crearServicioReservasMongo() {
     async function crear(datos, usuarioId) {
         const documento = await Reserva.create({
             estudiante: datos.estudiante,
+            email: datos.email,
             sala: datos.sala,
             fecha: datos.fecha,
             turno: datos.turno,
@@ -116,6 +117,7 @@ function crearServicioReservasMongo() {
             },
             {
                 estudiante: datos.estudiante,
+                email: datos.email,
                 sala: datos.sala,
                 fecha: datos.fecha,
                 turno: datos.turno,
